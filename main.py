@@ -1,43 +1,33 @@
-#!/usr/bin/env python3
-"""Write one unsent line to your boss to the entry output file."""
-
 import os
-from pathlib import Path
 
 LINE = (
-    "You pinged 'quick question?' at 6:03 p.m. Friday, "
-    "resurfaced Monday asking why it wasn't done: "
-    "I'm your employee, not a snooze button with a salary."
+    "You asked for a status update at 10:05, 10:22, and 10:41 a.m. "
+    "Monday: I can either finish the board deck or narrate every "
+    "keystroke live."
 )
 
 
-def validate(line: str) -> None:
-    """Check the entry gate plus the specific scene details.
+def main():
+    """Validate the one-line boss message, then write it unchanged.
 
-    The gate is one line of 1 to 200 characters. On top of that, the
-    joke only lands with its concrete details intact, so require the
-    Friday ping, the quoted question, and the Monday follow-up, framed
-    by the exact opening and closing words.
+    The timestamp order check keeps the escalation sequence intact, and the
+    closing check pins the either/or contrast the line depends on.
     """
-    if not 1 <= len(line) <= 200:
-        raise ValueError(f"line must be 1-200 characters, got {len(line)}")
-    if "\n" in line or "\r" in line:
-        raise ValueError("line must be a single line")
-    for detail in ("6:03 p.m. Friday", "quick question?", "Monday"):
-        if detail not in line:
-            raise ValueError(f"line is missing specific detail: {detail}")
-    if not line.startswith("You pinged"):
-        raise ValueError("line must start with 'You pinged'")
-    if not line.endswith("salary."):
-        raise ValueError("line must end with 'salary.'")
+    assert isinstance(LINE, str) and LINE == LINE.strip()
+    assert "\n" not in LINE and "\r" not in LINE
+    assert 1 <= len(LINE) <= 200
+    positions = []
+    for timestamp in ("10:05", "10:22", "10:41"):
+        assert timestamp in LINE, timestamp
+        positions.append(LINE.index(timestamp))
+    assert positions == sorted(positions)
+    assert "either finish the board deck or" in LINE
+    assert "narrate every keystroke live" in LINE
 
-
-def main() -> None:
-    validate(LINE)
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
-    print(LINE)
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(output_dir, exist_ok=True)
+    with open(os.path.join(output_dir, "entry.txt"), "w", encoding="utf-8") as f:
+        f.write(LINE)
 
 
 if __name__ == "__main__":
